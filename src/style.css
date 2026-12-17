@@ -275,11 +275,6 @@ h1>span:not(.title-period) {
   letter-spacing:-.5px;
 }
 
-.section-heading>span {
-  font:11px monospace;
-  color:var(--muted);
-}
-
 .volume-card {
   display:flex;
   align-items:center;
@@ -324,6 +319,10 @@ h1>span:not(.title-period) {
   font-size:12px;
   color:var(--accent);
   margin-top:13px;
+}
+
+.resume-link {
+  margin-left:16px;
 }
 
 .download {
