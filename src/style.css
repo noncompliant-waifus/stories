@@ -193,6 +193,22 @@ h1>span:not(.title-period) {
   line-height:16px;
 }
 
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.button-secondary {
+  color:var(--accent);
+  background:transparent;
+  border-color:#dcfc7666;
+}
+
+.button-secondary:hover {
+  color:#141712;
+}
+
 .availability {
   font-size:11px;
   color:var(--muted);
@@ -568,8 +584,10 @@ main:focus {
     font-size:13px;
     max-width:100%;
   }
-  .hero-copy .button {
-    width:100%;
+  .hero-actions .button {
+    flex:1 1 auto;
+    gap:12px;
+    padding:14px 12px;
   }
   .availability {
     text-align:center;

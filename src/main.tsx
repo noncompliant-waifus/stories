@@ -12,13 +12,14 @@ const volumes = [
   { id: 1, pages: volume1Pages, pdfSize: 59 },
   { id: 4, pages: volume4Pages, pdfSize: 65 },
 ];
-const featured = volumes[0];
+const heroVolumes = [...volumes].reverse();
+const featured = heroVolumes[0];
 
 const copy = {
   en: {
     archive: 'The manga archive', intro: 'Real capsuleers. Real trouble.',
     description: 'The adventures of Lala Deviluke, inspired by real events in EVE Online. Somewhere in New Eden, a perfectly good plan is about to go very wrong.',
-    read: 'Read volume', resume: 'Continue reading', volume: 'Volume', pages: 'pages',
+    read: 'Read volume', resume: 'Continue reading', resumeVolume: 'Continue volume', volume: 'Volume', pages: 'pages',
     download: 'Download PDF', available: 'Available in English & Russian',
     notice: 'Strong language, fictional violence and dark humor.',
     back: 'All volumes', page: 'Page', of: 'of', end: 'End of volume',
@@ -31,7 +32,7 @@ const copy = {
   ru: {
     archive: 'Архив манги', intro: 'Настоящие капсулёры. Настоящие проблемы.',
     description: 'Приключения Лалы Девилюк, вдохновлённые реальными событиями в EVE Online. Где-то в Новом Эдеме безупречный план вот-вот пойдёт совсем не так.',
-    read: 'Читать том', resume: 'Продолжить чтение', volume: 'Том', pages: 'страниц',
+    read: 'Читать том', resume: 'Продолжить чтение', resumeVolume: 'Продолжить том', volume: 'Том', pages: 'страниц',
     download: 'Скачать PDF', available: 'На русском и английском',
     notice: 'Ненормативная лексика, вымышленное насилие и чёрный юмор.',
     back: 'Все тома', page: 'Страница', of: 'из', end: 'Конец тома',
@@ -65,6 +66,9 @@ function validPage(value: string | null, count: number) {
   const number = Number(value);
   return Number.isInteger(number) ? Math.max(1, Math.min(count, number)) : 1;
 }
+function savedPage(volume: (typeof volumes)[number], language: Language) {
+  return validPage(readSaved(progressKey(volume.id)), volume.pages[language].length);
+}
 function route() {
   const params = new URLSearchParams(location.hash.slice(1));
   const preference = params.get('lang') ?? readSaved('language') ?? navigator.language;
@@ -94,7 +98,6 @@ function App() {
   const { language, volume } = view;
   const t = copy[language];
   const list = volume?.pages[language] ?? [];
-  const saved = validPage(readSaved(progressKey(featured.id)), featured.pages[language].length);
 
   useEffect(() => {
     const onHash = () => setView(route());
@@ -161,14 +164,28 @@ function App() {
         <section className="end"><span className="eyebrow">TRANSMISSION COMPLETE</span><h1>{t.end} {padded(volume.id)}</h1><p>{t.endText}</p><a className="button" href={url(language)}>{t.back} ↗</a><button className="text-button" onClick={() => jump(1)}>{t.start}</button></section>
       </> : <div className="home">
         <section className="hero">
-          <div className="hero-copy"><p className="eyebrow"><span className="live-dot" /> EVE ONLINE · FAN MANGA</p><h1>LALA<br /><span>DEVILUKE</span><span className="title-period">.</span></h1><p className="intro">{t.intro}</p><p className="description">{t.description}</p><a className="button" href={url(language, featured.id, saved)}>{saved > 1 ? t.resume : `${t.read} ${padded(featured.id)}`}<span>↗</span></a><p className="availability">{t.available}</p></div>
-          <a className="hero-art" href={url(language, featured.id, saved)} aria-label={`${t.read} ${padded(featured.id)}`}><div className="orbit orbit-one" /><div className="orbit orbit-two" /><span className="coordinates">NEW EDEN / CAPSULEER ARCHIVES</span><img src={coverUrl(featured.id, language)} width={480} height={720} alt={`Lala Deviluke · ${t.volume} ${padded(featured.id)}`} fetchPriority="high" /><span className="art-label">LOG_001 <span>● ONLINE</span></span></a>
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="live-dot" /> EVE ONLINE · FAN MANGA</p>
+            <h1>LALA<br /><span>DEVILUKE</span><span className="title-period">.</span></h1>
+            <p className="intro">{t.intro}</p>
+            <p className="description">{t.description}</p>
+            <div className="hero-actions">
+              {heroVolumes.map(item => {
+                const page = savedPage(item, language);
+                return <a key={item.id} className={item === featured ? 'button' : 'button button-secondary'} href={url(language, item.id, page)}>
+                  {page > 1 ? t.resumeVolume : t.read} {padded(item.id)}<span aria-hidden="true">↗</span>
+                </a>;
+              })}
+            </div>
+            <p className="availability">{t.available}</p>
+          </div>
+          <a className="hero-art" href={url(language, featured.id, savedPage(featured, language))} aria-label={`${t.volume} ${padded(featured.id)}`}><div className="orbit orbit-one" /><div className="orbit orbit-two" /><span className="coordinates">NEW EDEN / CAPSULEER ARCHIVES</span><img src={coverUrl(featured.id, language)} width={480} height={720} alt={`Lala Deviluke · ${t.volume} ${padded(featured.id)}`} fetchPriority="high" /><span className="art-label">LOG_{String(featured.id).padStart(3, '0')} <span>● ONLINE</span></span></a>
         </section>
         <section className="library">
           <div className="section-heading"><h2>{t.archive}</h2></div>
           {volumes.map(item => {
             const label = padded(item.id);
-            const page = validPage(readSaved(progressKey(item.id)), item.pages[language].length);
+            const page = savedPage(item, language);
             const readUrl = url(language, item.id);
 
             return <article className="volume-card" key={item.id}>
